@@ -28,6 +28,20 @@ const errorHandler = (err, req, res, next) => {
         });
     }
 
+    if (err.name === 'JsonWebTokenError') {
+        return res.status(401).json({
+            success: false,
+            message: 'Invalid token'
+        });
+    }
+
+    if (err.name === 'TokenExpiredError') {
+        return res.status(401).json({
+            success: false,
+            message: 'Token expired'
+        });
+    }
+
     res.status(error.statusCode || 500).json({
         success: false,
         message: error.message || 'Server Error'

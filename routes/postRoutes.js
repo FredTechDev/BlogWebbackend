@@ -6,6 +6,7 @@ const {
     updatePost,
     deletePost,
     searchPosts,
+    getPostsByCategory,
     likePost,
     unlikePost,
     getLikeCount
@@ -20,6 +21,7 @@ const router = express.Router();
 
 // Specific routes first to avoid conflict with /:id
 router.get('/search', searchPosts);
+router.get('/category/:categoryId', getPostsByCategory);
 
 router.route('/')
     .post(protect, createPost)

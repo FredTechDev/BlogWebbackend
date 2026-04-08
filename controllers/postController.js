@@ -52,7 +52,6 @@ const getPosts = async (req, res, next) => {
         next(err);
     }
 };
-
 const getPost = async (req, res, next) => {
     try {
         const post = await Post.findById(req.params.id)
@@ -141,8 +140,19 @@ const deletePost = async (req, res, next) => {
 const searchPosts = async (req, res, next) => {
     try {
         const keyword = req.query.q;
+
+        if (!keyword) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please provide a search keyword'
+            });
+        }
+
         const posts = await Post.find({
-            title: { $regex: keyword, $options: 'i' }
+            $or: [
+                { title: { $regex: keyword, $options: 'i' } },
+                { content: { $regex: keyword, $options: 'i' } }
+            ]
         })
         .populate('author', 'username avatar')
         .populate('category', 'name');
@@ -243,6 +253,22 @@ const getLikeCount = async (req, res, next) => {
     }
 };
 
+const getPostsByCategory = async (req, res, next) => {
+    try {
+        const posts = await Post.find({ category: req.params.categoryId })
+            .populate('author', 'username avatar')
+            .populate('category', 'name');
+
+        res.status(200).json({
+            success: true,
+            count: posts.length,
+            data: posts
+        });
+    } catch (err) {
+        next(err);
+    }
+};
+
 module.exports = {
     createPost,
     getPosts,
@@ -250,6 +276,7 @@ module.exports = {
     updatePost,
     deletePost,
     searchPosts,
+    getPostsByCategory,
     likePost,
     unlikePost,
     getLikeCount

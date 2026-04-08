@@ -31,11 +31,16 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 6000;
 
-app.listen(PORT, async() => {
-   try {
-    await connectDB()
-    console.log(`Server running successfylly on port,${PORT}`)
-   } catch (error) {
-    console.log("Server failed",error)
-   }
-});
+const startServer = async () => {
+    try {
+        await connectDB();
+        app.listen(PORT, () => {
+            console.log(`Server running successfully on port ${PORT}`);
+        });
+    } catch (error) {
+        console.error("Server failed to start:", error);
+        process.exit(1);
+    }
+};
+
+startServer();
